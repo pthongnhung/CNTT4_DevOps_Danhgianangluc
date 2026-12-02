@@ -1,8 +1,8 @@
 # Bài làm DevOps – ShopLite
 
-Họ tên:
-Mã sinh viên:
-Lớp:
+Họ tên: Phạm Thị Hồng Nhung
+Mã sinh viên: B24DTCN261
+Lớp: CNTT4
 Repository: https://github.com/pthongnhung/CNTT4_DevOps_Danhgianangluc
 
 ## Pha 1 (không dùng AI) – tự đánh dấu phần đã push trước mốc 1
@@ -52,3 +52,5 @@ Bản luyện tập có AI hỗ trợ. Các hiện tượng dưới đây đư�
 - Compose gốc lưu sản phẩm “Bút bi luyện tập” giá 5000. Sau down và up, API vẫn trả sản phẩm cùng id.
 - Qua proxy 8080, API sản phẩm trả 200, health của ứng dụng và db đều UP. App và db healthy, app không restart, giới hạn bộ nhớ 512 MiB. Chỉ proxy công bố cổng.
 - CI và Release image lần đầu đều thành công. Package GHCR công khai; lần kéo ẩn danh và chạy image release-1 với profile local trả đúng phiên bản release-1. Bản thu gọn dùng tag release-2.
+
+- Bản cuối cũng đạt phép thử với cả bốn khóa .env thay đổi. Tạo sản phẩm trả HTTP 201, dữ liệu còn sau khi down/up. GitHub Actions đã chạy thành công CI 46833405550 và Release image 46833405218. Kéo ẩn danh được release-2 và latest cùng image, kích thước 212.464.608 byte. Chạy profile local trả health UP và /api/version trả release-2.
