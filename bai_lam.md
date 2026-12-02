@@ -3,7 +3,7 @@
 Họ tên:
 Mã sinh viên:
 Lớp:
-Repository:
+Repository: https://github.com/pthongnhung/CNTT4_DevOps_Danhgianangluc
 
 ## Pha 1 (không dùng AI) – tự đánh dấu phần đã push trước mốc 1
 
@@ -14,15 +14,30 @@ Repository:
 
 ### Báo cáo sự cố hệ thống junior/
 
-| # | Hiện tượng (lỗi gì, xem ở đâu) | Nguyên nhân | Cách sửa | Kiểm chứng bằng lệnh nào |
-|---|---|---|---|---|
-| 1 |  |  |  |  |
-| 2 |  |  |  |  |
+Bản luyện tập có AI hỗ trợ. Các hiện tượng dưới đây được suy ra từ cấu hình gốc. Các lệnh trong bảng dành cho lần kiểm chứng trên Codespace.
 
-### Pipeline phát hành (release.yml): lỗi đã sửa
+| Hiện tượng | Nguyên nhân | Cách sửa | Kiểm chứng |
+|---|---|---|---|
+| PostgreSQL có thể dừng khi khởi tạo volume trống | Compose đọc POSTGRES_PASSWORD từ host nhưng tệp mẫu cung cấp DB_PASSWORD | Ánh xạ DB_PASSWORD vào POSTGRES_PASSWORD của db và DB_PASSWORD của app | `docker compose -f junior/docker-compose.yml logs db` |
+| App không phân giải được máy chủ CSDL | DB_HOST là postgres trong khi dịch vụ tên db | Đổi DB_HOST thành db | `curl -fsS localhost:8080/actuator/health`, kiểm tra components.db.status |
+| App có thể kết nối trước khi PostgreSQL nhận kết nối TCP | depends_on dạng danh sách chỉ kiểm tra thứ tự khởi động | Thêm pg_isready qua TCP và condition service_healthy | `docker compose -f junior/docker-compose.yml ps` và `docker inspect -f '{{.RestartCount}}' "$(docker compose -f junior/docker-compose.yml ps -q app)"` |
+| Nginx có thể báo server directive is not allowed here | Block server được mount làm toàn bộ nginx.conf | Mount vào conf.d/default.conf | `docker compose -f junior/docker-compose.yml exec proxy nginx -t` |
+| Proxy không phân giải được upstream | Tên shop-app khác tên service app | Dùng app:8080 và chờ healthcheck của app | `curl -i localhost:8080/api/products` |
+
+### Pipeline phát hành
+
+| Hiện tượng | Nguyên nhân | Cách sửa | Kiểm chứng |
+|---|---|---|---|
+| Push tag không tạo run | Bộ lọc theo nhánh | Chuyển sang push.tags | `gh run list --workflow release.yml` |
+| Test không tìm thấy wrapper hoặc thiếu JDK phù hợp | Bước test chạy tại root và cài Java 11 | Dùng JDK 17, chạy tại app | `cd app && ./gradlew test` |
+| Build không tìm thấy Dockerfile | Context là root | Build tại ./app | `docker build -t shoplite app` |
+| Push có thể bị từ chối với quyền token mặc định chỉ đọc | Workflow chưa yêu cầu quyền ghi package | Cấp packages: write, chuẩn hóa tên owner chữ thường | Kiểm tra bước Build and push trong Actions, thử kéo image khi chưa đăng nhập |
+| Image không có latest và phiên bản mặc định là dev | Pipeline chỉ gửi một tag và không truyền phiên bản vào image | Thêm latest và truyền tên tag qua build arg APP_VERSION | Chạy image với profile local rồi gọi `curl localhost:8080/api/version` |
 
 ### Nhật ký dùng AI
 
-| # | Bạn hỏi AI điều gì | AI gợi ý gì | Bạn giữ / sửa / bỏ, vì sao |
-|---|---|---|---|
-| 1 |  |  |  |
+| Yêu cầu | Gợi ý của AI | Quyết định trong bản luyện tập |
+|---|---|---|
+| Hoàn thiện phần Git đang dở | Kiểm tra commit revert sẵn có, hai nhánh và byte trong .gitignore | Giữ commit revert, merge hai dòng changelog, sửa quy tắc .env bị lẫn byte NUL. |
+| Hoàn thiện hệ thống junior | Dùng healthcheck và tên dịch vụ trong mạng Compose | Giữ kiểm tra TCP cho db để tránh nhận nhầm socket tạm khi PostgreSQL khởi tạo. Dùng endpoint health cho app. |
+| Sửa pipeline phát hành | Test trước khi push, dùng tên tag làm phiên bản | Giữ cả hai đề xuất. Tài khoản và mật khẩu không được ghi vào workflow. |
