@@ -41,3 +41,14 @@ Bản luyện tập có AI hỗ trợ. Các hiện tượng dưới đây đư�
 | Hoàn thiện phần Git đang dở | Kiểm tra commit revert sẵn có, hai nhánh và byte trong .gitignore | Giữ commit revert, merge hai dòng changelog, sửa quy tắc .env bị lẫn byte NUL. |
 | Hoàn thiện hệ thống junior | Dùng healthcheck và tên dịch vụ trong mạng Compose | Giữ kiểm tra TCP cho db để tránh nhận nhầm socket tạm khi PostgreSQL khởi tạo. Dùng endpoint health cho app. |
 | Sửa pipeline phát hành | Test trước khi push, dùng tên tag làm phiên bản | Giữ cả hai đề xuất. Tài khoản và mật khẩu không được ghi vào workflow. |
+
+### Kết quả chạy trực tiếp trong Codespace
+
+- Bản luyện tập có AI hỗ trợ, không có mốc thi 90 phút để đối chiếu.
+- Git giữ cả hai dòng CHANGELOG và lịch sử trước đó. Tag có chú thích v1.1.0 đã push. Git bỏ qua cả .env ở gốc và junior/.env.
+- Chạy liên tiếp hai lần mỗi script Intern. Nginx trả HTTP 200 qua 8082, mount chỉ đọc. PostgreSQL nhận kết nối tới khuyenmai bằng user km qua container, mở cổng máy 5434 và dùng volume pgdata-km.
+- Gradle test và bootJar thành công trên JDK 17. CI lưu artifact shoplite-jar.
+- Đo image ban đầu được 365.494.068 byte. Thử JRE headless đóng gói sẵn vẫn vượt giới hạn. Dùng jlink trong giai đoạn build, kiểm tra lại image được 212.464.590 byte trên Codespace. Container chạy bằng user shop, có Java 17, không có javac hoặc Gradle.
+- Compose gốc lưu sản phẩm “Bút bi luyện tập” giá 5000. Sau down và up, API vẫn trả sản phẩm cùng id.
+- Qua proxy 8080, API sản phẩm trả 200, health của ứng dụng và db đều UP. App và db healthy, app không restart, giới hạn bộ nhớ 512 MiB. Chỉ proxy công bố cổng.
+- CI và Release image lần đầu đều thành công. Package GHCR công khai; lần kéo ẩn danh và chạy image release-1 với profile local trả đúng phiên bản release-1. Bản thu gọn dùng tag release-2.
